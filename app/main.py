@@ -1,0 +1,51 @@
+import logging
+
+from fastapi import FastAPI
+from fastapi.concurrency import asynccontextmanager
+from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+from app.api.endpoints import ai_streaming
+from app.services.config import get_config
+
+logging.basicConfig(
+  level=logging.INFO,
+  format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+  handlers=[
+    logging.StreamHandler(),
+  ],
+)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+  settings = get_config()
+  base_url = settings.postgres_url.unicode_string()
+  connection_string = f"{base_url}?options=-c%20search_path%3Dlanggraph"
+
+  async with AsyncPostgresSaver.from_conn_string(connection_string) as saver:
+    await saver.setup()
+    _app.state.checkpointer = saver
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+origins = ["http://localhost:3000"]
+
+
+app.add_middleware(
+  CORSMiddleware,
+  allow_origins=origins,
+  allow_credentials=True,
+  allow_methods=["GET", "POST"],
+  allow_headers=["*"],
+)
+
+
+@app.get("/")
+async def default_endpoint():
+  return {"status": "ok"}
+
+
+app.include_router(ai_streaming.router, prefix="/multi-agent", tags=["Multi Agent"])
