@@ -25,7 +25,7 @@ class SupervisorAgent:
     messages = [system_message] + [human_message]
 
     try:
-      response = await self.llm.ainvoke(messages)
+      await self.llm.ainvoke(messages)
 
       return state
     except Exception as e:

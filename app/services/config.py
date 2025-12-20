@@ -22,6 +22,7 @@ class ConfigService(BaseSettings):
   PSQL_PORT: int = 5432
   PSQL_DATABASE: str
   PSQL_SSLMODE: str = "disable"
+  PSQL_CHAT_SESSIONS_SCHEMA: str
 
   def __get_postgres_url(self, scheme: str) -> MultiHostUrl:
     return MultiHostUrl.build(
@@ -41,4 +42,4 @@ class ConfigService(BaseSettings):
 
 @lru_cache
 def get_config() -> ConfigService:
-  return ConfigService()
+  return ConfigService()  # type: ignore

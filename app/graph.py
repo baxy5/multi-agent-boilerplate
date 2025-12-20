@@ -4,7 +4,8 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from langchain_core.messages import AIMessageChunk, HumanMessage
-from langgraph.checkpoint.base import BaseCheckpointSaver, RunnableConfig
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import StateGraph
 
 from app.agents.supervisor_agent import SupervisorAgent
@@ -97,14 +98,18 @@ class Orchestrator:
       # Handle streaming content
       if event_type == "on_chat_model_stream":
         if event_metadata_node == "supervisor_agent":
-          chunk_content = self.serialise_ai_message_chunk(event["data"]["chunk"])
-          final_response += chunk_content
-          payload = {"type": "content", "content": chunk_content}
-          yield f"data: {json.dumps(payload)}\n\n"
+          chunk = event["data"].get("chunk")
+          if chunk:
+            chunk_content = self.serialise_ai_message_chunk(chunk)
+            final_response += chunk_content  # type: ignore
+            payload = {"type": "content", "content": chunk_content}
+            yield f"data: {json.dumps(payload)}\n\n"
         else:
-          chunk_content = self.serialise_ai_message_chunk(event["data"]["chunk"])
-          final_response += chunk_content
-          payload = {"type": "content", "content": chunk_content}
-          yield f"data: {json.dumps(payload)}\n\n"
+          chunk = event["data"].get("chunk")
+          if chunk:
+            chunk_content = self.serialise_ai_message_chunk(chunk)
+            final_response += chunk_content  # type: ignore
+            payload = {"type": "content", "content": chunk_content}
+            yield f"data: {json.dumps(payload)}\n\n"
 
     yield 'data: {"type": "end"}\n\n'

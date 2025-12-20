@@ -5,7 +5,7 @@ from fastapi.concurrency import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-from app.api.endpoints import ai_streaming
+from app.api.endpoints import multi_agent
 from app.services.config import get_config
 
 logging.basicConfig(
@@ -48,4 +48,4 @@ async def default_endpoint():
   return {"status": "ok"}
 
 
-app.include_router(ai_streaming.router, prefix="/multi-agent", tags=["Multi Agent"])
+app.include_router(multi_agent.router, prefix="/multi-agent", tags=["Multi Agent"])
